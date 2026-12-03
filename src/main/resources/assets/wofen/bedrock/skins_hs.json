@@ -1,0 +1,12 @@
+{
+  "skins": [
+    {
+      "id": "pifu_hs_sabre",
+      "type": "bat",
+      "geo": "pifu_hs_sabre",
+      "anim": "pifu_hs_sabre",
+      "display": "pifu_hs_sabre",
+      "thirdPerson": "node"
+    }
+  ]
+}

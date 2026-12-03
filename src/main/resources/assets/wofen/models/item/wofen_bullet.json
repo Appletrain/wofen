@@ -1,0 +1,6 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "wofen:item/wofen_bullet"
+  }
+}

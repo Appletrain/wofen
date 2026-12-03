@@ -1,0 +1,20 @@
+# 产物与依赖
+.gradle/
+build/
+out/
+run/
+libs/
+_backup/
+_archive/
+__pycache__/
+*.jar
+*.class
+# 编辑器
+.idea/
+.vscode/
+*.iml
+# 备份与临时
+*.bak
+*.bak-*
+src-before-*/
+*.log

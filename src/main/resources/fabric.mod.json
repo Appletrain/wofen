@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "wofen",
+  "version": "${version}",
+  "name": "Wofen",
+  "description": "Wofen role: weapons ported from TaCZ gunpack.",
+  "authors": [
+    "Xilalido"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "wofen.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "org.agmas.wofen.Wofen"
+    ],
+    "client": [
+      "org.agmas.wofen.client.WofenClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "geckolib": ">=4.9.2",
+    "starrailexpress": "*",
+    "wathe": "*",
+    "ratatouille": "*"
+  }
+}

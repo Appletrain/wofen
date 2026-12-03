@@ -1,0 +1,38 @@
+{
+  "sniper_aim": {
+    "subtitle": "wofen.sound.sniper_aim",
+    "sounds": [
+      "wofen:sniper_aim"
+    ]
+  },
+  "hammer_charge": {
+    "subtitle": "wofen.sound.hammer_charge",
+    "sounds": [
+      "wofen:wofen_hammer_charge"
+    ]
+  },
+  "hammer_attack": {
+    "subtitle": "wofen.sound.hammer_attack",
+    "sounds": [
+      "wofen:wofen_hammer_attack"
+    ]
+  },
+  "sabre_attack": {
+    "subtitle": "wofen.sound.sabre_attack",
+    "sounds": [
+      "wofen:wofen_sabre_attack"
+    ]
+  },
+  "sniper_shoot": {
+    "subtitle": "wofen.sound.sniper_shoot",
+    "sounds": [
+      "wofen:wofen_sniper_shoot"
+    ]
+  },
+  "shock": {
+    "subtitle": "wofen.sound.shock",
+    "sounds": [
+      "wofen:wofen_shock"
+    ]
+  }
+}
