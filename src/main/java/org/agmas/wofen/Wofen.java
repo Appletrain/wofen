@@ -7,6 +7,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Tiers;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import org.agmas.wofen.network.SniperAimHandler;
@@ -32,7 +34,7 @@ public class Wofen implements ModInitializer {
     public static final String MOD_ID = "wofen";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public static final Item WOFEN_SABRE = new WofenSabreItem(new Item.Properties().stacksTo(1), id("wofen_sabre"));
+    public static final Item WOFEN_SABRE = new WofenSabreItem(new Item.Properties().stacksTo(1).attributes(DiggerItem.createAttributes(Tiers.WOOD, 0.0F, -2.0F)), id("wofen_sabre"));
     public static final Item WOFEN_HAMMER = new WofenHammerItem(new Item.Properties().stacksTo(1), id("wofen_hammer"));
     public static final Item WOFEN_BULLET = new WofenItem(new Item.Properties().stacksTo(16), id("wofen_bullet"));
     public static final Item WOFEN_DAGGER = new WofenKnifeItem(new Item.Properties().stacksTo(1), id("wofen_dagger"));

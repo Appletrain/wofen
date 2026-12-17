@@ -15,6 +15,7 @@ import io.wifi.starrailexpress.api.SRERole;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.content.item.KnifeItem;
 import io.wifi.starrailexpress.content.item.api.SREItemProperties.LeftClickHurtable;
+import io.wifi.starrailexpress.content.item.api.SREItemProperties.TrainWeapon;
 import io.wifi.starrailexpress.index.TMMSounds;
 import io.wifi.starrailexpress.network.original.KnifeStabPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,7 +35,7 @@ import software.bernie.geckolib.animatable.client.GeoRenderProvider;
  * 军刀不是那个物品，靠 implements LeftClickHurtable 同样被放行，
  * onTryHurt 用默认值 PASS，流程继续走原版 Player.attack 造成普通伤害。
  */
-public class WofenKnifeItem extends WofenItem implements LeftClickHurtable {
+public class WofenKnifeItem extends WofenItem implements LeftClickHurtable, TrainWeapon {
 
     public static final int USE_DURATION = 110;
     public static final int CHARGE_TICKS = 8;

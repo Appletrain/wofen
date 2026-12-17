@@ -20,7 +20,6 @@ public class WofenClient implements ClientModInitializer {
         ChargeableItemRegistry.register(Wofen.WOFEN_HAMMER, new WofenHammerCharge());
         ChargeableItemRegistry.register(Wofen.WOFEN_GRENADE, new WofenShockCharge());
         WofenAssaultCharge.init();
-        WofenPsychoLock.init();
         WofenAimHud.init();
         SniperAimNotify.init();
         WofenFirstPersonLock.init();

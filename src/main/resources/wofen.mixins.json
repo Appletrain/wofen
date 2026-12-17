@@ -28,7 +28,9 @@
 		"client.MultiPlayerGameModeUseItemOnMixin",
 		"client.MultiPlayerGameModeReleaseUsingMixin",
 		"client.ClientAbilityHandlerDelayMixin",
-		"client.GKeySkillDelayMixin"
+		"client.GKeySkillDelayMixin",
+		"client.MouseHandlerScrollMixin",
+		"client.MinecraftHotbarKeyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

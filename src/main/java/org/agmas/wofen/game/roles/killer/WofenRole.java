@@ -166,7 +166,7 @@ public class WofenRole extends NormalRole {
     }
 
 
-    /** 疯魔武器只有落进快捷栏才能被客户端锁手找到（WofenPsychoLock 只扫 0..8）。 */
+    /** 疯魔武器只有落进快捷栏才能被客户端锁手找到（WofenPsychoGuard 只扫 0..8）。 */
     private static int freeHotbarSlot(Player player) {
         Inventory inv = player.getInventory();
         for (int i = 0; i < 9; i++) {
