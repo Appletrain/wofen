@@ -1,5 +1,13 @@
 package org.agmas.wofen;
 
+import io.wifi.starrailexpress.contract.match.PlayerRuleEvents;
+import io.wifi.starrailexpress.contract.combat.ItemCooldownModifierApi;
+import io.wifi.starrailexpress.contract.combat.WeaponCombatEvents;
+import io.wifi.starrailexpress.content.block_entity.SmallDoorBlockEntity;
+import io.wifi.starrailexpress.game.GameUtils;
+import org.agmas.wofen.logic.AssaultHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -86,6 +94,7 @@ public class Wofen implements ModInitializer {
         Registry.register(BuiltInRegistries.ITEM, id("wofen_dagger"), WOFEN_DAGGER);
         Registry.register(BuiltInRegistries.ITEM, id("wofen_grenade"), WOFEN_GRENADE);
         Registry.register(BuiltInRegistries.ITEM, id("wofen_sniper"), WOFEN_SNIPER);
+        registerWeaponRules();
         Registry.register(BuiltInRegistries.SOUND_EVENT, id("sniper_aim"), SNIPER_AIM_SOUND);
         Registry.register(BuiltInRegistries.SOUND_EVENT, id("hammer_charge"), HAMMER_CHARGE_SOUND);
         Registry.register(BuiltInRegistries.SOUND_EVENT, id("hammer_attack"), HAMMER_ATTACK_SOUND);
@@ -101,5 +110,29 @@ public class Wofen implements ModInitializer {
         WofenHammerItem.init();
         org.agmas.wofen.init.ModRoles.init();
         LOGGER.info("Wofen items registered");
+    }
+
+    private static void registerWeaponRules() {
+        GameUtils.registerSafeTimeItems(WOFEN_SABRE, WOFEN_HAMMER, WOFEN_BULLET, WOFEN_DAGGER, WOFEN_GRENADE, WOFEN_SNIPER);
+        PlayerRuleEvents.MAINTAIN_FLIGHT.register(player -> AssaultHandler.isLeaping(player.getUUID()));
+        PlayerRuleEvents.ALLOW_PRY.register((player, level, pos) ->
+                player.getMainHandItem().is(WOFEN_HAMMER) && isDoor(level, pos));
+        ItemCooldownModifierApi.KNIFE_COOLDOWN_TARGET.register((player, stack, current) ->
+                stack.is(WOFEN_DAGGER) ? WOFEN_DAGGER : current);
+        WeaponCombatEvents.BEFORE_MELEE_COMBAT.register((attack, current) -> {
+            if (attack.actionKind() != WeaponCombatEvents.MeleeActionKind.KNIFE_STAB
+                    || !attack.weaponStack().is(WOFEN_DAGGER) || attack.attacker().isCreative()
+                    || attack.attacker().isSpectator()) return current;
+            return new WeaponCombatEvents.StabVerdict.Proceed(current.resolvedTarget(), 600,
+                    current.consumeWeaponStack(), current.bypassMeleeImmunity());
+        });
+    }
+
+    private static boolean isDoor(Level level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return false;
+        if (level.getBlockEntity(pos) instanceof SmallDoorBlockEntity) return true;
+        if (pos.getY() <= level.getMinBuildHeight()) return false;
+        BlockPos below = pos.below();
+        return level.hasChunkAt(below) && level.getBlockEntity(below) instanceof SmallDoorBlockEntity;
     }
 }

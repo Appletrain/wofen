@@ -9,12 +9,47 @@ base {
 	archivesName = project.archives_base_name
 }
 
+loom {
+	accessWidenerPath = file("src/main/resources/wofen.accesswidener")
+}
+
 repositories {
-	maven { url 'https://maven.aliyun.com/repository/public/' }
-	mavenCentral()
-	flatDir {
-		dirs "libs"
+	mavenLocal()
+	def ghUser = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+	def ghToken = providers.gradleProperty("gpr.key").orNull ?: System.getenv("GITHUB_TOKEN")
+	if (ghUser && ghToken) {
+		maven {
+			url = uri("https://maven.pkg.github.com/Appletrain/star-rail-express")
+			credentials { username = ghUser; password = ghToken }
+			content { includeGroup "org.agmas" }
+		}
+		maven {
+			url = uri("https://maven.pkg.github.com/Appletrain/StarRail-Express-Further-modifications")
+			credentials { username = ghUser; password = ghToken }
+			content { includeGroup "com.habitrain.core" }
+		}
+		maven {
+			url = uri("https://maven.pkg.github.com/Appletrain/More-miscellaneous-modifications-for-the-Train")
+			credentials { username = ghUser; password = ghToken }
+			content { includeGroup "com.habitrain.lottery" }
+		}
 	}
+	maven { url = uri("https://maven.ladysnake.org/releases") }
+	maven { url = uri("https://maven.aliyun.com/repository/public/") }
+	mavenCentral()
+	maven {
+		url = uri("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/")
+		content { includeGroup "software.bernie.geckolib" }
+	}
+}
+
+def resolveVendorJar = { String filename, String fallback = null ->
+	def roots = [providers.gradleProperty("appletrainSharedLibs").orNull,
+				 System.getenv("APPLETRAIN_SHARED_LIBS"), "libs", "../../shared-libs"]
+	def jar = roots.findAll { it }.collect { new File(file(it), filename) }.find { it.isFile() }
+	if (!jar && fallback) return fallback
+	if (!jar) throw new GradleException("Missing ${filename}. Sync shared-libs or set -PappletrainSharedLibs.")
+	files(jar)
 }
 
 dependencies {
@@ -23,22 +58,30 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	modImplementation files("libs/geckolib-fabric-1.21.1-4.9.2.jar")
-	modCompileOnly files("libs/star_rail_express-4.3.0.jar")
-	modCompileOnly files("libs/wathe-1.3.2.jar")
-	modCompileOnly files("libs/ratatouille-1.4.3-1.21.1.jar")
-	modCompileOnly files("libs/cardinal-components-base-6.1.1.jar")
-	modCompileOnly files("libs/cardinal-components-entity-6.1.1.jar")
+	modCompileOnly("org.agmas:star_rail_express:${project.sre_version}:api") { transitive = false }
+	modCompileOnly("org.agmas:star_rail_express:${project.sre_version}:legacy-api") { transitive = false }
+	modCompileOnly("com.habitrain.core:habitrain_core:${project.core_version}:api") { transitive = false }
+	modRuntimeOnly("org.agmas:star_rail_express:${project.sre_version}") { transitive = false }
+	modRuntimeOnly("com.habitrain.core:habitrain_core:${project.core_version}") { transitive = false }
+	modCompileOnly("com.habitrain.lottery:habitrain_lottery:${project.lottery_version}:api") { transitive = false }
+	modRuntimeOnly("com.habitrain.lottery:habitrain_lottery:${project.lottery_version}") { transitive = false }
+	modCompileOnly resolveVendorJar("wathe-1.3.2.jar")
+	modCompileOnly resolveVendorJar("ratatouille-1.4.3-1.21.1.jar")
+	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}") { transitive = false }
+	modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}") { transitive = false }
+	modImplementation resolveVendorJar("geckolib-fabric-1.21.1-4.9.2.jar", "software.bernie.geckolib:geckolib-fabric-1.21.1:4.9.2")
 }
 
 processResources {
 	inputs.property "version", project.version
+	inputs.property "sre_version", project.sre_version
 	inputs.property "minecraft_version", project.minecraft_version
 	inputs.property "loader_version", project.loader_version
 	filteringCharset "UTF-8"
 
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version,
+				"sre_version": project.sre_version,
 				"minecraft_version": project.minecraft_version,
 				"loader_version": project.loader_version
 	}
@@ -59,3 +102,11 @@ java {
 	}
 	withSourcesJar()
 }
+
+def distDir = providers.gradleProperty("appletrainDistDir").map { file(it) }.orElse(
+		file("../../dist").isDirectory() ? file("../../dist") : layout.buildDirectory.dir("release").get().asFile)
+tasks.register("copyDistJar", Copy) {
+	from(tasks.named("remapJar").flatMap { it.archiveFile })
+	into(distDir)
+}
+tasks.named("assemble") { dependsOn("copyDistJar") }

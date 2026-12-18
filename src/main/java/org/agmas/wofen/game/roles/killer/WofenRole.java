@@ -7,7 +7,6 @@ import java.util.List;
 import io.wifi.starrailexpress.api.NormalRole;
 import io.wifi.starrailexpress.api.RoleSkill;
 import io.wifi.starrailexpress.api.SRERole;
-import io.wifi.starrailexpress.api.TMMRoles;
 import io.wifi.starrailexpress.cca.SREPlayerPsychoComponent;
 import io.wifi.starrailexpress.cca.SREPlayerShopComponent;
 import io.wifi.starrailexpress.index.TMMItems;
@@ -40,7 +39,7 @@ public class WofenRole extends NormalRole {
     }
 
     static {
-        WOFEN = TMMRoles.registerRole(new WofenRole(
+        WOFEN = new WofenRole(
                 WOFEN_ID,
                 WOFEN_COLOR,
                 false,
@@ -48,7 +47,7 @@ public class WofenRole extends NormalRole {
                 SRERole.MoodType.FAKE,
                 Integer.MAX_VALUE,
                 true
-        ))
+        )
                 .setOccupiedRoleCount(1)
                 .setCanBeRandomedByOtherRoles(true)
                 .setCanSetSpawnInfoInConfig(false)

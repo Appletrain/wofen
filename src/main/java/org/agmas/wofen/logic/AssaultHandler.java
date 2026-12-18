@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
 import org.agmas.wofen.Wofen;
 import org.agmas.wofen.game.roles.killer.WofenRole;
 import org.agmas.wofen.item.WofenKnifeItem;
-import org.agmas.wofen.mixin.EntitySharedFlagInvoker;
 
 /**
  * 突袭：蹲下蓄力 2 秒给出就绪提示（3 秒内有效），此时按技能键向前飞扑。
@@ -121,7 +120,7 @@ public class AssaultHandler {
             stopGlide(sp);
             return;
         }
-        ((EntitySharedFlagInvoker) sp).wofen$setSharedFlag(7, true);
+        sp.setSharedFlag(7, true);
         Vec3 dir = LEAP_DIR.get(id);
         if (dir != null && !LEAP_HIT.contains(id)) {
             double vy = LEAP_VY.getOrDefault(id, 0.0);
@@ -167,7 +166,7 @@ public class AssaultHandler {
         }
         sp.setDeltaMovement(push);
         sp.connection.send(new ClientboundSetEntityMotionPacket(sp.getId(), push));
-        ((EntitySharedFlagInvoker) sp).wofen$setSharedFlag(7, true);
+        sp.setSharedFlag(7, true);
         LEAP_UNTIL.put(id, now + LEAP_TICKS);
         LEAP_DIR.put(id, dir);
         LEAP_VY.put(id, push.y);
@@ -204,7 +203,7 @@ public class AssaultHandler {
         LEAP_DIR.remove(id);
         LEAP_VY.remove(id);
         LEAP_HSPEED.remove(id);
-        ((EntitySharedFlagInvoker) sp).wofen$setSharedFlag(7, false);
+        sp.setSharedFlag(7, false);
     }
 
     private static void clearCharge(UUID id) {

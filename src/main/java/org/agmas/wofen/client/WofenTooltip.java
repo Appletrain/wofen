@@ -8,8 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.agmas.wofen.Wofen;
-import org.agmas.wofen.mixin.client.CooldownAccessor;
-import org.agmas.wofen.mixin.client.CooldownInstanceAccessor;
 
 /**
  * 商店里买到的疯魔武器，浮窗上补一行「冷却中：Ns」。
@@ -51,12 +49,10 @@ public final class WofenTooltip {
 
     /** 直接取 endTime - tickCount；取不到就回落成 0，宁可不出那行也不出错数 */
     private static int remainingTicks(net.minecraft.world.item.ItemCooldowns cds) {
-        CooldownAccessor acc = (CooldownAccessor) (Object) cds;
-        Object inst = acc.wofen$cooldowns().get(io.wifi.starrailexpress.index.TMMItems.PSYCHO_MODE);
+        var inst = cds.cooldowns.get(io.wifi.starrailexpress.index.TMMItems.PSYCHO_MODE);
         if (inst == null) {
             return 0;
         }
-        int end = ((CooldownInstanceAccessor) inst).wofen$endTime();
-        return Math.max(0, end - acc.wofen$tickCount());
+        return Math.max(0, inst.endTime - cds.tickCount);
     }
 }

@@ -9,10 +9,9 @@
   ],
   "license": "MIT",
   "environment": "*",
-  "mixins": [
-    "wofen.mixins.json"
-  ],
+  "accessWidener": "wofen.accesswidener",
   "entrypoints": {
+    "habitrain:role_extensions": ["org.agmas.wofen.RoleProvider"],
     "main": [
       "org.agmas.wofen.Wofen"
     ],
@@ -21,12 +20,14 @@
     ]
   },
   "depends": {
+    "habitrain_core": ">=2.2.0",
+    "habitrain_lottery": ">=1.3.0",
     "fabricloader": ">=${loader_version}",
     "minecraft": "~${minecraft_version}",
     "java": ">=21",
     "fabric-api": "*",
     "geckolib": ">=4.9.2",
-    "starrailexpress": "*",
+    "starrailexpress": ">=${sre_version}",
     "wathe": "*",
     "ratatouille": "*"
   }

@@ -1,5 +1,6 @@
 package org.agmas.wofen.client;
 
+import com.habitrain.core.api.client.session.ClientSessionLifecycle;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -35,6 +36,14 @@ public final class WofenInputDelay implements ClientPlayNetworking.PlayPayloadHa
     }
 
     public static void init() {
+        ClientSessionLifecycle.registerParticipant("wofen", context -> {
+            activeUntilMs = 0L;
+            wasActive = false;
+            replaying = false;
+            MOVE_QUEUE.clear();
+            MOUSE_QUEUE.clear();
+            ACTION_QUEUE.clear();
+        });
         ClientPlayNetworking.registerGlobalReceiver(WofenDelayPayload.TYPE, new WofenInputDelay());
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
                 .register(client -> tickActions());

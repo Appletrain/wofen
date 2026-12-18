@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.agmas.wofen.item.WofenSniperItem;
-import org.agmas.wofen.mixin.client.GameRendererFovAccessor;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -91,7 +90,7 @@ public final class WofenAimHud {
                 Vec3 e0 = c0.getPosition();
                 Vector3f v0 = new Vector3f((float) (hd.x - e0.x), (float) (hd.y - e0.y), (float) (hd.z - e0.z));
                 c0.rotation().conjugate(new Quaternionf()).transform(v0);
-                double fov0 = ((GameRendererFovAccessor) mc.gameRenderer).wofen$fov(c0, partialTick, true);
+                double fov0 = mc.gameRenderer.getFov(c0, partialTick, true);
                 Vector4f cl0 = new Vector4f(v0.x, v0.y, v0.z, 1.0f)
                         .mul(mc.gameRenderer.getProjectionMatrix(fov0));
             }
@@ -126,7 +125,7 @@ public final class WofenAimHud {
 
         // 必须问 GameRenderer 当前实际 FOV：疾跑、药水、视角摇晃都会改它，
         // 读 options.fov() 只是设置值，移动时三角会整体偏。
-        double fov = ((GameRendererFovAccessor) mc.gameRenderer).wofen$fov(cam, partialTick, true);
+        double fov = mc.gameRenderer.getFov(cam, partialTick, true);
         Matrix4f proj = mc.gameRenderer.getProjectionMatrix(fov);
         Vector4f clip = new Vector4f(v.x, v.y, v.z, 1.0f).mul(proj);
         if (clip.w <= 0.0f) return new Vector3f(Float.NaN, Float.NaN, -1.0f);

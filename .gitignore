@@ -18,3 +18,4 @@ __pycache__/
 *.bak-*
 src-before-*/
 *.log
+!gradle/wrapper/gradle-wrapper.jar
