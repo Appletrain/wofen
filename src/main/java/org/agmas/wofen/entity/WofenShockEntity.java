@@ -1,7 +1,7 @@
 package org.agmas.wofen.entity;
 
 import io.wifi.starrailexpress.content.entity.no_water_influenced.NoHeavyWaterInfluencedThrowableItemProjectile;
-import io.wifi.starrailexpress.game.GameUtils;
+import io.wifi.starrailexpress.contract.match.PlayerParticipation;
 import io.wifi.starrailexpress.index.TMMParticles;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +44,7 @@ public class WofenShockEntity extends NoHeavyWaterInfluencedThrowableItemProject
         AABB box = new AABB(getX() - RADIUS, getY() - RADIUS, getZ() - RADIUS,
                 getX() + RADIUS, getY() + RADIUS, getZ() + RADIUS);
         for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, box)) {
-            if (!GameUtils.isPlayerAliveAndSurvival(player)) continue;
+            if (!PlayerParticipation.isActive(player)) continue;
             if (player.distanceToSqr(this) > RADIUS * RADIUS) continue;
             player.addEffect(new MobEffectInstance(ModEffects.MOVE_BANED, BAN_TICKS, 0));
             player.addEffect(new MobEffectInstance(ModEffects.TURN_BANED, BAN_TICKS, 0));
