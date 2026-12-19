@@ -20,5 +20,8 @@
   "wofen.sound.hammer_attack": "动力锤：重击",
   "wofen.sound.sabre_attack": "太刀：挥砍",
   "wofen.sound.sniper_shoot": "狙击枪：射击",
-  "wofen.sound.shock": "震撼弹：引爆"
+  "wofen.sound.shock": "震撼弹：引爆",
+  "announcement.sre.role.wofen.wofen": "沃芬",
+  "role.wofen.wofen.intro": "突袭:蹲下蓄力 2 秒，蓄力完成后按技能键飞扑；扑到玩家时若有刀则消耗一把完成击杀，冷却 30 秒\n冲刺:向前冲刺 6 格，冷却 30 秒\n嗜血:击杀玩家后刷新自身技能冷却\n\n - 制式小刀：杀人冷却只有15秒\n - 震撼弹:蓄力越久投得越远，碰撞后引爆，半径 5 格内玩家无法移动与转向 1 秒并获得2秒的迟滞\n迟滞；操作会延迟1秒反应\n - 重型狙击枪:攻击距离 20 格，可穿墙，需要子弹才能发射；右键预瞄，预瞄时 20 格内玩家会被锁定，被锁定的玩家会听到滴滴声，预瞄后才能射击\n - 太刀：普通球棒\n - 动力锤：左键撬门，右键蓄力杀人",
+  "role.wofen.wofen.name": "沃芬"
 }

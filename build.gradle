@@ -110,3 +110,7 @@ tasks.register("copyDistJar", Copy) {
 	into(distDir)
 }
 tasks.named("assemble") { dependsOn("copyDistJar") }
+
+// Shared V3 role tests are available in the Appletrain workspace.
+def roleV3Boundary = file('../../verification/role-v3/production-boundary.gradle')
+if (roleV3Boundary.isFile()) apply from: roleV3Boundary

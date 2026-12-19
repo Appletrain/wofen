@@ -11,11 +11,11 @@
   "environment": "*",
   "accessWidener": "wofen.accesswidener",
   "entrypoints": {
-    "habitrain:role_extensions": ["org.agmas.wofen.RoleProvider"],
+    "sre:role_bootstrap": ["org.agmas.wofen.RoleProvider"],
     "main": [
       "org.agmas.wofen.Wofen"
     ],
-    "client": [
+    "sre:role_client_bootstrap": [
       "org.agmas.wofen.client.WofenClient"
     ]
   },

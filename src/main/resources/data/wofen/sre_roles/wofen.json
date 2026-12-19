@@ -1,0 +1,60 @@
+{
+  "faction": "starrailexpress:killer",
+  "spawn": {
+    "max_count": 1
+  },
+  "skills": [
+    {
+      "slot": "primary_g",
+      "handler": "wofen:assault",
+      "cooldown_ticks": 600,
+      "initial_charges": -1,
+      "show_on_hud": true
+    },
+    {
+      "slot": "primary_g",
+      "handler": "wofen:dash",
+      "cooldown_ticks": 600,
+      "initial_charges": -1,
+      "show_on_hud": true
+    }
+  ],
+  "components": {
+    "starrailexpress:shop_catalog": {
+      "entries": [
+        {
+          "item": "wofen:wofen_dagger",
+          "cost": 75
+        },
+        {
+          "item": "wofen:wofen_grenade",
+          "cost": 100
+        },
+        {
+          "item": "trainmurdermystery:blackout",
+          "cost": 100
+        },
+        {
+          "item": "wofen:wofen_sniper",
+          "cost": 175
+        },
+        {
+          "item": "wofen:wofen_bullet",
+          "cost": 200
+        },
+        {
+          "item": "trainmurdermystery:crowbar",
+          "cost": 35
+        },
+        {
+          "item": "wofen:wofen_sabre",
+          "cost": 400
+        },
+        {
+          "item": "wofen:wofen_hammer",
+          "cost": 500
+        }
+      ]
+    }
+  }
+}

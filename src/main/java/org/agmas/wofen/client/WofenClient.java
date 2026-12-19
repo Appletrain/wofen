@@ -21,14 +21,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import io.wifi.starrailexpress.api.ChargeableItemRegistry;
-import net.fabricmc.api.ClientModInitializer;
+import io.wifi.starrailexpress.api.registry.RoleClientBootstrap;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import org.agmas.wofen.Wofen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class WofenClient implements ClientModInitializer {
+public class WofenClient implements RoleClientBootstrap.Initializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("Wofen-Client");
 
     @Override

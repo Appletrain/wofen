@@ -20,5 +20,8 @@
   "wofen.sound.hammer_attack": "Warhammer: Slam",
   "wofen.sound.sabre_attack": "Saber: Slash",
   "wofen.sound.sniper_shoot": "Sniper: Shot",
-  "wofen.sound.shock": "Shock Grenade"
+  "wofen.sound.shock": "Shock Grenade",
+  "announcement.sre.role.wofen.wofen": "Wofen",
+  "role.wofen.wofen.intro": "Spawn with one service dagger, no draw or swing sound.\nRaid: crouch for 2s then press the skill key to lunge; killing with a dagger consumes one, 30s cooldown.\nDash: dash 6 blocks forward, 30s cooldown.\nBloodthirst: killing a player refreshes your skill cooldowns.\nFlashbang: longer charge flies farther, explodes on impact, players within 5 blocks cannot move or turn for 1s.\nHeavy Sniper: 20 block range, pierces walls, needs bullets; right-click to aim, a red inverted triangle appears over players within 20 blocks, only then can you shoot.",
+  "role.wofen.wofen.name": "Wofen"
 }

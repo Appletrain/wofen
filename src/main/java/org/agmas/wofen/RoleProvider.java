@@ -1,15 +1,15 @@
 package org.agmas.wofen;
 
-import com.habitrain.core.api.role.v2.RoleExtensionEntrypoint;
-import com.habitrain.core.api.role.v2.RoleExtensionRegistrar;
-import com.habitrain.core.api.role.v2.definition.RoleDefinition;
+import com.habitrain.core.api.role.v3.RoleBehaviorBootstrap;
+import com.habitrain.core.api.role.v3.RoleBindings;
+import com.habitrain.core.api.role.v3.definition.RoleDefinition;
 import org.agmas.wofen.game.roles.killer.WofenRole;
 
-public final class RoleProvider implements RoleExtensionEntrypoint {
+public final class RoleProvider implements RoleBehaviorBootstrap {
     @Override public boolean requiresClient() { return true; }
 
     @Override
-    public void register(RoleExtensionRegistrar registrar) {
-        registrar.add(RoleDefinition.fromRole(WofenRole.WOFEN));
+    public void register(RoleBindings registrar) {
+        registrar.bind(WofenRole.WOFEN);
     }
 }

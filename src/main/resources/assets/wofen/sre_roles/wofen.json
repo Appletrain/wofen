@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "primary_color": "#404860"
+  },
+  "localization": {
+    "name_key": "role.wofen.wofen.name",
+    "intro_key": "role.wofen.wofen.intro",
+    "announcement_key": "announcement.sre.role.wofen.wofen"
+  }
+}
