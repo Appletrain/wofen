@@ -58,6 +58,13 @@ public class WofenHammerItem extends WofenBatItem {
     }
 
     public static void init() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> PRY_LAST.clear());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % PRY_COOLDOWN_TICKS == 0 && !PRY_LAST.isEmpty()) {
+                long now = server.overworld().getGameTime();
+                PRY_LAST.values().removeIf(last -> now - last >= PRY_COOLDOWN_TICKS);
+            }
+        });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (level.isClientSide) return InteractionResult.PASS;
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;

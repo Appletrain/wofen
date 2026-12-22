@@ -39,6 +39,12 @@ public class WofenClient implements RoleClientBootstrap.Initializer {
         ChargeableItemRegistry.register(Wofen.WOFEN_DAGGER, new WofenAssaultCharge());
         ChargeableItemRegistry.register(Wofen.WOFEN_HAMMER, new WofenHammerCharge());
         ChargeableItemRegistry.register(Wofen.WOFEN_GRENADE, new WofenShockCharge());
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> client.execute(() -> {
+                    if (client.getConnection() == null || client.getConnection() == handler) {
+                        org.agmas.wofen.pifu.knife.client.McsKnifeRenderer.resetSession();
+                    }
+                }));
         WofenAssaultCharge.init();
         WofenAimHud.init();
         SniperAimNotify.init();

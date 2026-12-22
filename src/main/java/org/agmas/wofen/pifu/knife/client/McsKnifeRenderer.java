@@ -46,6 +46,11 @@ public final class McsKnifeRenderer {
     }
 
     /** 渲染入口在包围住一次物品渲染时设置；null 表示"不知道谁拿着"（展示框/掉落物），只播 idle。 */
+    public static void resetSession() {
+        animator = null;
+        TRACKS.clear();
+    }
+
     public static void setAnimator(LivingEntity entity) {
         animator = entity;
     }

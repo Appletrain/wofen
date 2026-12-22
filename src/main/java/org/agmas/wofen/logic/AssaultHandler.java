@@ -70,6 +70,19 @@ public class AssaultHandler {
     private static final Set<UUID> PENDING_CLEAR = new HashSet<>();
 
     public static void init() {
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+                (handler, server) -> clearAll(handler.player.getUUID()));
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            CROUCH.clear();
+            ARMED_UNTIL.clear();
+            NOTIFIED.clear();
+            LEAP_UNTIL.clear();
+            LEAP_DIR.clear();
+            LEAP_VY.clear();
+            LEAP_HSPEED.clear();
+            LEAP_HIT.clear();
+            PENDING_CLEAR.clear();
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             long now = server.overworld().getGameTime();
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
