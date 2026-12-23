@@ -12,6 +12,8 @@ import io.wifi.starrailexpress.cca.SREPlayerShopComponent;
 import io.wifi.starrailexpress.index.TMMItems;
 import io.wifi.starrailexpress.util.ShopEntry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -92,7 +94,7 @@ public class WofenRole extends NormalRole {
         List<ShopEntry> out = new ArrayList<>(8);
         out.add(new ShopEntry(new ItemStack(Wofen.WOFEN_DAGGER), 75, ShopEntry.Type.WEAPON));
         out.add(new ShopEntry(new ItemStack(Wofen.WOFEN_GRENADE), 100, ShopEntry.Type.WEAPON));
-        out.add(new ShopEntry(new ItemStack(TMMItems.BLACKOUT), 100, ShopEntry.Type.TOOL));
+        out.add(new ShopEntry("item/trainmurdermystery/blackout", new ItemStack(TMMItems.BLACKOUT), 100, ShopEntry.Type.TOOL));
         out.add(new ShopEntry(new ItemStack(Wofen.WOFEN_SNIPER), 175, ShopEntry.Type.WEAPON));
         out.add(new ShopEntry(new ItemStack(Wofen.WOFEN_BULLET), 200, ShopEntry.Type.WEAPON));
         out.add(new ShopEntry(new ItemStack(TMMItems.CROWBAR), 35, ShopEntry.Type.TOOL));
@@ -144,15 +146,19 @@ public class WofenRole extends NormalRole {
                 if (slot < 0) {
                     return false;
                 }
+                int prevSlot = player.getInventory().selected;
                 player.getInventory().setItem(slot, new ItemStack(weapon));
-                player.getInventory().selected = slot;
                 player.containerMenu.broadcastChanges();
+                player.getInventory().selected = slot;
+                ((ServerPlayer) player).connection.send(new ClientboundSetCarriedItemPacket(slot));
 
                 boolean ok = SREPlayerShopComponent.usePsychoMode(player);
                 if (!ok) {
                     // 启动失败要把刚发的武器收回去，否则白送一把。
                     player.getInventory().setItem(slot, ItemStack.EMPTY);
-                    player.containerMenu.broadcastChanges();
+                    player.getInventory().selected = prevSlot;
+                    ((ServerPlayer) player).connection.send(new ClientboundSetCarriedItemPacket(prevSlot));
+                 player.containerMenu.broadcastChanges();
                     org.agmas.wofen.Wofen.LOGGER.info("[wofen] psycho buy aborted, weapon rolled back {}", weapon);
                     return false;
                 }
