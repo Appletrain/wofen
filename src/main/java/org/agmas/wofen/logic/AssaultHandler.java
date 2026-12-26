@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import io.wifi.starrailexpress.api.RoleSkill;
-import io.wifi.starrailexpress.cca.SREAbilityPlayerComponent;
 import io.wifi.starrailexpress.cca.SREGameWorldComponent;
 import io.wifi.starrailexpress.game.GameConstants;
 import io.wifi.starrailexpress.game.GameUtils;
@@ -62,13 +61,6 @@ public class AssaultHandler {
     /** 飞扑期间的水平速度，每 tick 递减。 */
     private static final Map<UUID, Double> LEAP_HSPEED = new HashMap<>();
 
-    /**
-     * 击杀后要刷新的冷却，延到下一 tick 再清。
-     * 原因：useUnified 在 handler 返回 true 之后才调 markSkillUsed 写回 600 tick，
-     * 在 handler 内部清会被这一句覆盖，HUD 仍显示剩满冷却。
-     */
-    private static final Set<UUID> PENDING_CLEAR = new HashSet<>();
-
     public static void init() {
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> clearAll(handler.player.getUUID()));
@@ -81,7 +73,6 @@ public class AssaultHandler {
             LEAP_VY.clear();
             LEAP_HSPEED.clear();
             LEAP_HIT.clear();
-            PENDING_CLEAR.clear();
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             long now = server.overworld().getGameTime();
@@ -90,9 +81,6 @@ public class AssaultHandler {
                 if (!isWofen(sp)) {
                     clearAll(id);
                     continue;
-                }
-                if (PENDING_CLEAR.remove(id)) {
-                    SREAbilityPlayerComponent.KEY.get(sp).resetAllCooldowns();
                 }
                 tickCharge(sp, now);
                 tickLeap(sp, now);
@@ -152,9 +140,6 @@ public class AssaultHandler {
         if (stack != null) {
             stack.shrink(1);
             GameUtils.killPlayer(hit, true, sp, GameConstants.DeathReasons.KNIFE);
-            // 不能在这里直接清：useUnified 会在本次 use 返回 true 后再写回冷却。
-            // 登记到下一 tick 清，那时 markSkillUsed 已经执行完毕。
-            PENDING_CLEAR.add(id);
         }
         stopGlide(sp);
         sp.setDeltaMovement(Vec3.ZERO);
@@ -232,7 +217,6 @@ public class AssaultHandler {
         LEAP_VY.remove(id);
         LEAP_HSPEED.remove(id);
         LEAP_HIT.remove(id);
-        PENDING_CLEAR.remove(id);
     }
 
     /** 飞扑命中：扫掠上一 tick 到本 tick 的线段，并做方块遮挡检测。 */

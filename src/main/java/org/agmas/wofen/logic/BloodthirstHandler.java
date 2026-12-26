@@ -15,11 +15,10 @@ import org.agmas.wofen.game.roles.killer.WofenRole;
 public class BloodthirstHandler {
 
     public static void init() {
-        OnPlayerKilledPlayerIdentifier.EVENT.register(BloodthirstHandler::onKill);
+        OnPlayerKilledPlayerIdentifier.CONFIRMED.register(BloodthirstHandler::onKill);
     }
 
-    // 事件签名是 (victim, killer, reason)，之前参数名写反了：
-    // 拿到的 killer 其实是死者，沃芬判定永远不成立，所以只有飞扑那条不走本事件的路径能清冷却。
+    // 飞扑在服务端 tick 期间命中，此时技能冷却已写入。所有击杀统一在确认后刷新一次。
     private static void onKill(ServerPlayer victim, ServerPlayer killer, ResourceLocation deathReason) {
         if (killer == null || victim == null || killer.level().isClientSide()) return;
         SREGameWorldComponent world = SREGameWorldComponent.KEY.get(killer.level());
