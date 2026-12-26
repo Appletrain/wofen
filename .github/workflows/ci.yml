@@ -1,0 +1,204 @@
+name: Private CI & Release (wofen)
+
+on:
+  push:
+    branches: [ "master" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "master" ]
+  repository_dispatch:
+    types: [ "upstream-updated" ]
+  workflow_dispatch:
+
+concurrency:
+  group: wofen-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout wofen
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Set up official Gradle & cache
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Prepare shared vendor JARs & publish upstream to mavenLocal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, urllib.error, urllib.request
+          from pathlib import Path
+
+          def gh_api_json(url):
+              base_headers = {"User-Agent": "appletrain-private-ci", "Accept": "application/vnd.github+json"}
+              token = os.environ.get("GH_TOKEN", "")
+              if token:
+                  try:
+                      req = urllib.request.Request(url, headers={**base_headers, "Authorization": f"Bearer {token}"})
+                      with urllib.request.urlopen(req, timeout=30) as resp:
+                          return json.loads(resp.read().decode("utf-8"))
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (401, 403):
+                          raise
+              req = urllib.request.Request(url, headers=base_headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          ws = Path(os.environ["RUNNER_TEMP"]) / "appletrain-upstream"
+          shared = ws / "shared-libs"
+          shared.mkdir(parents=True, exist_ok=True)
+          (ws / "dist").mkdir(parents=True, exist_ok=True)
+          (ws / "mods").mkdir(parents=True, exist_ok=True)
+
+          vrel = gh_api_json("https://api.github.com/repos/Appletrain/appletrain-workspace/releases/tags/vendor-libs-v1")
+          for asset in vrel.get("assets", []):
+              if asset["name"].endswith(".jar"):
+                  dest = shared / asset["name"]
+                  dreq = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "appletrain-private-ci"})
+                  with urllib.request.urlopen(dreq, timeout=120) as dresp:
+                      dest.write_bytes(dresp.read())
+
+          gecko_url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.1/4.9.2/geckolib-fabric-1.21.1-4.9.2.jar"
+          gecko_sha = "eac4cf55e1cb99b22cb91ea87c774d2a670c1711a80f4aff50e6ad56b6c58e7e"
+          greq = urllib.request.Request(gecko_url, headers={"User-Agent": "appletrain-private-ci"})
+          with urllib.request.urlopen(greq, timeout=60) as gresp:
+              gecko_data = gresp.read()
+          if hashlib.sha256(gecko_data).hexdigest() != gecko_sha:
+              raise ValueError("Unexpected SHA-256 for geckolib-fabric-1.21.1-4.9.2.jar")
+          (shared / "geckolib-fabric-1.21.1-4.9.2.jar").write_bytes(gecko_data)
+
+          upstream = [
+              ("star-rail-express", "Appletrain/star-rail-express"),
+              ("habitrain-core", "Appletrain/StarRail-Express-Further-modifications"),
+              ("habitrain-lottery", "Appletrain/More-miscellaneous-modifications-for-the-Train"),
+          ]
+          commits = []
+          for mod_id, repo in upstream:
+              mod_dir = ws / "mods" / mod_id
+              subprocess.run(
+                  ["git", "clone", "--depth", "1", "--branch", "main", f"https://github.com/{repo}.git", str(mod_dir)],
+                  check=True,
+              )
+              sha = subprocess.check_output(["git", "-C", str(mod_dir), "rev-parse", "--short", "HEAD"], text=True).strip()
+              commits.append({"id": mod_id, "repo": repo, "sha": sha})
+              os.chmod(mod_dir / "gradlew", 0o755)
+              subprocess.run(
+                  ["./gradlew", "publishToMavenLocal", "--no-daemon", "-Ponline"],
+                  cwd=str(mod_dir),
+                  check=True,
+              )
+
+          (ws / "upstream-commits.json").write_text(json.dumps(commits, indent=2), encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"APPLETRAIN_SHARED_LIBS={shared}", file=env)
+          PY
+
+      - name: Build wofen JAR
+        run: |
+          chmod +x ./gradlew
+          mkdir -p release-out
+          ./gradlew build --no-daemon -PappletrainDistDir="$PWD/release-out"
+
+      - name: Collect release notes & checksums
+        env:
+          TRIGGER_MOD: ${{ github.event.client_payload.mod_id || '' }}
+          TRIGGER_SHA: ${{ github.event.client_payload.sha || '' }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          out = Path("release-out")
+          jars = sorted(
+              p for p in out.glob("*.jar")
+              if not p.name.endswith(("-sources.jar", "-dev.jar", "-api.jar", "-role-api.jar"))
+          )
+          if not jars:
+              raise SystemExit("No release JARs found in release-out/")
+
+          checksums = []
+          for jar in jars:
+              checksums.append(f"{hashlib.sha256(jar.read_bytes()).hexdigest()}  {jar.name}")
+          (out / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="utf-8")
+
+          now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+          event = os.environ.get("GITHUB_EVENT_NAME", "unknown")
+          trigger_mod = os.environ.get("TRIGGER_MOD", "")
+          trigger_sha = os.environ.get("TRIGGER_SHA", "")
+          upstream_file = Path(os.environ["RUNNER_TEMP"]) / "appletrain-upstream/upstream-commits.json"
+          upstream = json.loads(upstream_file.read_text(encoding="utf-8")) if upstream_file.is_file() else []
+
+          lines = [
+              "Automated private build for `wofen`.",
+              "",
+              f"- **Updated**: `{now}`",
+              f"- **Commit**: `{os.environ.get('GITHUB_SHA', '')[:7]}`",
+              f"- **Trigger**: `{event}`" + (f" (`{trigger_mod}@{trigger_sha}`)" if trigger_mod else ""),
+          ]
+          if upstream:
+              lines.append("")
+              lines.append("### Built Against Upstream")
+              for item in upstream:
+                  lines.append(f"- `{item['id']}` (`{item['repo']}@{item['sha']}`)")
+          lines.append("")
+          lines.append("### Artifacts")
+          for jar in jars:
+              lines.append(f"- `{jar.name}` ({jar.stat().st_size / (1024 * 1024):.2f} MB)")
+          Path("release-notes.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          ls -lh release-out
+
+      - name: Upload Actions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wofen
+          path: release-out/*
+          retention-days: 30
+
+      - name: Force-update rolling release tag (latest-build)
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest-build
+          git push origin latest-build --force
+
+      - name: Auto-update Private GitHub Release (latest-build)
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: latest-build
+          name: "Latest Build (wofen)"
+          body_path: release-notes.md
+          draft: false
+          prerelease: true
+          make_latest: "false"
+          overwrite_files: true
+          files: |
+            release-out/*.jar
+            release-out/SHA256SUMS.txt
+
+      - name: Create or update Private GitHub Release (version tag)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          body_path: release-notes.md
+          overwrite_files: true
+          files: |
+            release-out/*.jar
+            release-out/SHA256SUMS.txt
