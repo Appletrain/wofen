@@ -1,24 +1,38 @@
-name: Private CI & Release (wofen)
+name: CI & Workspace Trigger (wofen)
 
 on:
+  public:
   push:
     branches: [ "master" ]
     tags: [ "v*" ]
   pull_request:
     branches: [ "master" ]
-  repository_dispatch:
-    types: [ "upstream-updated" ]
   workflow_dispatch:
-
-concurrency:
-  group: wofen-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: write
 
 jobs:
+  trigger-workspace-build:
+    if: github.event_name == 'public' || (!github.event.repository.private && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Request a full Appletrain release for this commit
+        env:
+          GH_TOKEN: ${{ secrets.APPLETRAIN_CI_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure APPLETRAIN_CI_TOKEN with Contents write access to Appletrain/appletrain-workspace."
+            exit 1
+          fi
+          gh api --method POST repos/Appletrain/appletrain-workspace/dispatches \
+            -f event_type=mod-updated -f 'client_payload[mod_id]=wofen' \
+            -f "client_payload[repo]=$GITHUB_REPOSITORY" -f "client_payload[sha]=$GITHUB_SHA" \
+            -f "client_payload[ref]=$GITHUB_REF"
+
   build-and-release:
+    if: github.event.repository.private || github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout wofen
@@ -44,7 +58,7 @@ jobs:
           from pathlib import Path
 
           def gh_api_json(url):
-              base_headers = {"User-Agent": "appletrain-private-ci", "Accept": "application/vnd.github+json"}
+              base_headers = {"User-Agent": "appletrain-ci", "Accept": "application/vnd.github+json"}
               token = os.environ.get("GH_TOKEN", "")
               if token:
                   try:
@@ -68,13 +82,13 @@ jobs:
           for asset in vrel.get("assets", []):
               if asset["name"].endswith(".jar"):
                   dest = shared / asset["name"]
-                  dreq = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "appletrain-private-ci"})
+                  dreq = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "appletrain-ci"})
                   with urllib.request.urlopen(dreq, timeout=120) as dresp:
                       dest.write_bytes(dresp.read())
 
           gecko_url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.1/4.9.2/geckolib-fabric-1.21.1-4.9.2.jar"
           gecko_sha = "eac4cf55e1cb99b22cb91ea87c774d2a670c1711a80f4aff50e6ad56b6c58e7e"
-          greq = urllib.request.Request(gecko_url, headers={"User-Agent": "appletrain-private-ci"})
+          greq = urllib.request.Request(gecko_url, headers={"User-Agent": "appletrain-ci"})
           with urllib.request.urlopen(greq, timeout=60) as gresp:
               gecko_data = gresp.read()
           if hashlib.sha256(gecko_data).hexdigest() != gecko_sha:
@@ -144,7 +158,7 @@ jobs:
           upstream = json.loads(upstream_file.read_text(encoding="utf-8")) if upstream_file.is_file() else []
 
           lines = [
-              "Automated private build for `wofen`.",
+              "Automated build for `wofen`.",
               "",
               f"- **Updated**: `{now}`",
               f"- **Commit**: `{os.environ.get('GITHUB_SHA', '')[:7]}`",
@@ -170,30 +184,7 @@ jobs:
           path: release-out/*
           retention-days: 30
 
-      - name: Force-update rolling release tag (latest-build)
-        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/v')
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f latest-build
-          git push origin latest-build --force
-
-      - name: Auto-update Private GitHub Release (latest-build)
-        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: latest-build
-          name: "Latest Build (wofen)"
-          body_path: release-notes.md
-          draft: false
-          prerelease: true
-          make_latest: "false"
-          overwrite_files: true
-          files: |
-            release-out/*.jar
-            release-out/SHA256SUMS.txt
-
-      - name: Create or update Private GitHub Release (version tag)
+      - name: Create or update GitHub Release (version tag)
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
